@@ -123,8 +123,14 @@ jobs:
 
       - name: Check for updated CHANGELOG.md using git
         id: check-changelog
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          if git diff --name-only origin/${{ github.base_ref }} | grep -q "^CHANGELOG.md$"; then
+          if [[ ! "$BASE_REF" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+            echo "ERROR: invalid base branch name" >&2
+            exit 1
+          fi
+          if git diff --name-only "origin/$BASE_REF" | grep -q "^CHANGELOG.md$"; then
             echo "CHANGELOG.md has been updated."
             echo "::set-output name=check_commit::true"
           else
@@ -207,26 +213,54 @@ jobs:
     steps:
       - name: '[Prep 0] normalize inputs'
         shell: bash
+        env:
+          IN_ZLUX_APP_MANAGER: ${{ inputs.ZLUX_APP_MANAGER }}
+          IN_ZLUX_APP_SERVER: ${{ inputs.ZLUX_APP_SERVER }}
+          IN_ZLUX_BUILD: ${{ inputs.ZLUX_BUILD }}
+          IN_ZLUX_PLATFORM: ${{ inputs.ZLUX_PLATFORM }}
+          IN_ZLUX_SERVER_FRAMEWORK: ${{ inputs.ZLUX_SERVER_FRAMEWORK }}
+          IN_ZLUX_SHARED: ${{ inputs.ZLUX_SHARED }}
+          IN_DEFAULT_BRANCH: ${{ inputs.DEFAULT_BRANCH }}
+          EV_ZLUX_APP_MANAGER: ${{ github.event.inputs.ZLUX_APP_MANAGER }}
+          EV_ZLUX_APP_SERVER: ${{ github.event.inputs.ZLUX_APP_SERVER }}
+          EV_ZLUX_BUILD: ${{ github.event.inputs.ZLUX_BUILD }}
+          EV_ZLUX_PLATFORM: ${{ github.event.inputs.ZLUX_PLATFORM }}
+          EV_ZLUX_SERVER_FRAMEWORK: ${{ github.event.inputs.ZLUX_SERVER_FRAMEWORK }}
+          EV_ZLUX_SHARED: ${{ github.event.inputs.ZLUX_SHARED }}
+          EV_DEFAULT_BRANCH: ${{ github.event.inputs.DEFAULT_BRANCH }}
         run: |
           set -e
+          for name in IN_ZLUX_APP_MANAGER IN_ZLUX_APP_SERVER IN_ZLUX_BUILD IN_ZLUX_PLATFORM IN_ZLUX_SERVER_FRAMEWORK IN_ZLUX_SHARED \
+                      EV_ZLUX_APP_MANAGER EV_ZLUX_APP_SERVER EV_ZLUX_BUILD EV_ZLUX_PLATFORM EV_ZLUX_SERVER_FRAMEWORK EV_ZLUX_SHARED; do
+            if [[ ! "${!name}" =~ ^[0-9]*$ ]]; then
+              echo "ERROR: $name must be a numeric PR id" >&2
+              exit 1
+            fi
+          done
+          for name in IN_DEFAULT_BRANCH EV_DEFAULT_BRANCH; do
+            if [[ ! "${!name}" =~ ^[A-Za-z0-9._/-]*$ ]]; then
+              echo "ERROR: $name contains invalid characters" >&2
+              exit 1
+            fi
+          done
           if [ "${GITHUB_EVENT_NAME}" = "workflow_call" ]; then
             echo "Using workflow_call inputs"
-            echo "ZLUX_APP_MANAGER=${{ inputs.ZLUX_APP_MANAGER }}" >> $GITHUB_ENV
-            echo "ZLUX_APP_SERVER=${{ inputs.ZLUX_APP_SERVER }}" >> $GITHUB_ENV
-            echo "ZLUX_BUILD=${{ inputs.ZLUX_BUILD }}" >> $GITHUB_ENV
-            echo "ZLUX_PLATFORM=${{ inputs.ZLUX_PLATFORM }}" >> $GITHUB_ENV
-            echo "ZLUX_SERVER_FRAMEWORK=${{ inputs.ZLUX_SERVER_FRAMEWORK }}" >> $GITHUB_ENV
-            echo "ZLUX_SHARED=${{ inputs.ZLUX_SHARED }}" >> $GITHUB_ENV
-            echo "DEFAULT_BRANCH=${{ inputs.DEFAULT_BRANCH }}" >> $GITHUB_ENV
+            echo "ZLUX_APP_MANAGER=$IN_ZLUX_APP_MANAGER" >> $GITHUB_ENV
+            echo "ZLUX_APP_SERVER=$IN_ZLUX_APP_SERVER" >> $GITHUB_ENV
+            echo "ZLUX_BUILD=$IN_ZLUX_BUILD" >> $GITHUB_ENV
+            echo "ZLUX_PLATFORM=$IN_ZLUX_PLATFORM" >> $GITHUB_ENV
+            echo "ZLUX_SERVER_FRAMEWORK=$IN_ZLUX_SERVER_FRAMEWORK" >> $GITHUB_ENV
+            echo "ZLUX_SHARED=$IN_ZLUX_SHARED" >> $GITHUB_ENV
+            echo "DEFAULT_BRANCH=$IN_DEFAULT_BRANCH" >> $GITHUB_ENV
           else
             echo "Using event inputs"
-            echo "ZLUX_APP_MANAGER=${{ github.event.inputs.ZLUX_APP_MANAGER }}" >> $GITHUB_ENV
-            echo "ZLUX_APP_SERVER=${{ github.event.inputs.ZLUX_APP_SERVER }}" >> $GITHUB_ENV
-            echo "ZLUX_BUILD=${{ github.event.inputs.ZLUX_BUILD }}" >> $GITHUB_ENV
-            echo "ZLUX_PLATFORM=${{ github.event.inputs.ZLUX_PLATFORM }}" >> $GITHUB_ENV
-            echo "ZLUX_SERVER_FRAMEWORK=${{ github.event.inputs.ZLUX_SERVER_FRAMEWORK }}" >> $GITHUB_ENV
-            echo "ZLUX_SHARED=${{ github.event.inputs.ZLUX_SHARED }}" >> $GITHUB_ENV
-            echo "DEFAULT_BRANCH=${{ github.event.inputs.DEFAULT_BRANCH }}" >> $GITHUB_ENV
+            echo "ZLUX_APP_MANAGER=$EV_ZLUX_APP_MANAGER" >> $GITHUB_ENV
+            echo "ZLUX_APP_SERVER=$EV_ZLUX_APP_SERVER" >> $GITHUB_ENV
+            echo "ZLUX_BUILD=$EV_ZLUX_BUILD" >> $GITHUB_ENV
+            echo "ZLUX_PLATFORM=$EV_ZLUX_PLATFORM" >> $GITHUB_ENV
+            echo "ZLUX_SERVER_FRAMEWORK=$EV_ZLUX_SERVER_FRAMEWORK" >> $GITHUB_ENV
+            echo "ZLUX_SHARED=$EV_ZLUX_SHARED" >> $GITHUB_ENV
+            echo "DEFAULT_BRANCH=$EV_DEFAULT_BRANCH" >> $GITHUB_ENV
           fi
 
       - name: '[Prep 1] Checkout'
