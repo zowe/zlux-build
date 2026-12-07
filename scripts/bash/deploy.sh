@@ -56,6 +56,8 @@ fi
 do_deploy() {
     echo "==> Deploying ZLUX ..."
 
+    umask 0027
+
     # Create product-level plugin storage directories.
     mkdir -p "${HOME_DIR}/defaults/ZLUX/pluginStorage/org.zowe.zlux.ng2desktop/actions"
     mkdir -p "${HOME_DIR}/defaults/ZLUX/pluginStorage/org.zowe.zlux.ng2desktop/recognizers"
@@ -112,7 +114,7 @@ do_deploy() {
 
     # Copy the zssServer binary if available on z/OS.
     if is_zos && [ -f "${CAPSTONE}/../zss/bin/zssServer" ]; then
-        cp -pR "${CAPSTONE}/../zss/bin/zssServer" "${HOME_DIR}/bin/zssServer"
+        cp -pR "${CAPSTONE}/../zss/bin/zssServer" "${HOME_DIR}/bin/zssServer" || true
     fi
 
     # Set restrictive permissions on serverConfig (non-Windows).
