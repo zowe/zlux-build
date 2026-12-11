@@ -75,6 +75,12 @@ function Invoke-Deploy {
         New-Item -ItemType Directory -Force -Path $dir | Out-Null
     }
 
+    # Set restrictive ACLs on serverConfig.
+    # On Windows, we use icacls to restrict access.
+    if (Test-Path $ServerConfig) {
+        & icacls "$ServerConfig" /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F" 2>$null | Out-Null
+    }
+
     # Copy plugin JSON files.
     Get-ChildItem -Path $PluginDir -MaxDepth 1 -Filter "*.json" |
         Copy-Item -Destination $InstancePlugins -Force
@@ -103,12 +109,6 @@ function Invoke-Deploy {
                 Pop-Location
             }
         }
-    }
-
-    # Set restrictive ACLs on serverConfig.
-    # On Windows, we use icacls to restrict access.
-    if (Test-Path $ServerConfig) {
-        & icacls "$ServerConfig" /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F" 2>$null | Out-Null
     }
 
     Write-Host "Deploy complete."

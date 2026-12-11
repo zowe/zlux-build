@@ -51,6 +51,8 @@ fi
 do_deploy() {
     echo "==> Deploying ZLUX ..."
 
+    umask 0027
+
     mkdir -p "${HOME_DIR}/defaults/ZLUX/pluginStorage/org.zowe.zlux.ng2desktop/actions"
     mkdir -p "${HOME_DIR}/defaults/ZLUX/pluginStorage/org.zowe.zlux.ng2desktop/recognizers"
     mkdir -p "${HOME_DIR}/defaults/ZLUX/pluginStorage/org.zowe.zlux.ivydesktop/actions"
@@ -100,7 +102,7 @@ do_deploy() {
     traverse_plugins "$PLUGIN_DIR" _do_deploy_plugin
 
     if is_zos && [[ -f "${CAPSTONE}/../zss/bin/zssServer" ]]; then
-        cp -pR "${CAPSTONE}/../zss/bin/zssServer" "${HOME_DIR}/bin/zssServer"
+        cp -pR "${CAPSTONE}/../zss/bin/zssServer" "${HOME_DIR}/bin/zssServer" || true
     fi
 
     if ! is_windows; then
