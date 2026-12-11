@@ -276,7 +276,7 @@ jobs:
           node-version: 22
 
       - name: '[Prep 4] Setup jFrog CLI'
-        uses: jfrog/setup-jfrog-cli@11ee3f9bb82595485cb55670e4f93885080e183b # v2
+        uses: jfrog/setup-jfrog-cli@49e6499259d3300095fb184a0f6c137d1d56693b # v5.3.6
         env:
           JF_ARTIFACTORY_1: ${{ secrets.JF_ARTIFACTORY_TOKEN }}
 
